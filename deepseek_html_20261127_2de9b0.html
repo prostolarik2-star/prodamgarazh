@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Херсонские Куры — Разведение и Продажа</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+  body { background: #fdfaf3; color: #2c2c2c; line-height: 1.6; }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, #6b3e1f, #a8682c);
+    color: #fff; padding: 18px 40px;
+    display: flex; justify-content: space-between; align-items: center;
+    position: sticky; top: 0; z-index: 100; box-shadow: 0 3px 10px rgba(0,0,0,.2);
+  }
+  header h1 { font-size: 22px; letter-spacing: 1px; }
+  header h1 span { color: #ffd27f; }
+  nav a { color: #fff; text-decoration: none; margin-left: 22px; font-size: 15px; }
+  nav a:hover { color: #ffd27f; }
+
+  /* HERO */
+  .hero {
+    background: url('https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?w=1600') center/cover;
+    height: 420px; display: flex; align-items: center; justify-content: center;
+    text-align: center; position: relative;
+  }
+  .hero::after { content:''; position:absolute; inset:0; background: rgba(30,15,5,.55); }
+  .hero-content { position: relative; z-index: 2; color: #fff; max-width: 700px; padding: 20px; }
+  .hero-content h2 { font-size: 42px; margin-bottom: 14px; }
+  .hero-content p { font-size: 18px; margin-bottom: 24px; }
+  .btn {
+    display: inline-block; background: #e8a33d; color: #fff; padding: 13px 32px;
+    border-radius: 30px; text-decoration: none; font-weight: 600; border: none;
+    cursor: pointer; transition: .25s;
+  }
+  .btn:hover { background: #d18b26; transform: translateY(-2px); }
+
+  /* SECTIONS */
+  section { padding: 60px 40px; max-width: 1200px; margin: auto; }
+  section h2.title { text-align: center; font-size: 30px; margin-bottom: 40px; color: #6b3e1f; }
+
+  /* ABOUT */
+  .about-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px,1fr)); gap: 26px; }
+  .about-card {
+    background: #fff; border-radius: 14px; padding: 26px; text-align: center;
+    box-shadow: 0 4px 16px rgba(0,0,0,.07); border-top: 4px solid #e8a33d;
+  }
+  .about-card .icon { font-size: 40px; margin-bottom: 12px; }
+  .about-card h3 { color: #6b3e1f; margin-bottom: 8px; }
+
+  /* CATALOG */
+  .catalog { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px,1fr)); gap: 28px; }
+  .product {
+    background: #fff; border-radius: 14px; overflow: hidden;
+    box-shadow: 0 4px 18px rgba(0,0,0,.08); transition: .3s; display: flex; flex-direction: column;
+  }
+  .product:hover { transform: translateY(-6px); box-shadow: 0 10px 28px rgba(0,0,0,.15); }
+  .product img { width: 100%; height: 190px; object-fit: cover; }
+  .product-body { padding: 18px; flex: 1; display: flex; flex-direction: column; }
+  .product-body h3 { color: #6b3e1f; font-size: 18px; margin-bottom: 6px; }
+  .product-body p { font-size: 14px; color: #666; flex: 1; margin-bottom: 12px; }
+  .price { font-size: 22px; font-weight: 700; color: #c47a1c; margin-bottom: 12px; }
+  .price small { font-size: 13px; color: #888; font-weight: 400; }
+  .add-btn {
+    background: #6b3e1f; color: #fff; border: none; padding: 11px; border-radius: 8px;
+    cursor: pointer; font-weight: 600; transition: .2s;
+  }
+  .add-btn:hover { background: #8a5228; }
+
+  /* CART */
+  #cart-panel {
+    position: fixed; top: 0; right: -420px; width: 380px; height: 100vh;
+    background: #fff; box-shadow: -5px 0 25px rgba(0,0,0,.2);
+    transition: right .35s ease; z-index: 200; display: flex; flex-direction: column;
+  }
+  #cart-panel.open { right: 0; }
+  .cart-head {
+    background: #6b3e1f; color: #fff; padding: 20px; display: flex;
+    justify-content: space-between; align-items: center;
+  }
+  .cart-head h3 { font-size: 19px; }
+  .close-cart { background: none; border: none; color: #fff; font-size: 26px; cursor: pointer; }
+  .cart-items { flex: 1; overflow-y: auto; padding: 16px; }
+  .cart-item { display: flex; gap: 12px; border-bottom: 1px solid #eee; padding: 12px 0; }
+  .cart-item img { width: 60px; height: 60px; object-fit: cover; border-radius: 8px; }
+  .cart-item-info { flex: 1; }
+  .cart-item-info h4 { font-size: 15px; color: #333; }
+  .cart-item-info .item-price { color: #c47a1c; font-weight: 600; }
+  .qty-controls { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+  .qty-controls button {
+    width: 26px; height: 26px; border: 1px solid #ccc; background: #f5f5f5;
+    border-radius: 6px; cursor: pointer; font-weight: 700;
+  }
+  .remove-item { background: none; border: none; color: #c0392b; cursor: pointer; font-size: 13px; margin-left: auto; }
+  .cart-footer { padding: 20px; border-top: 2px solid #eee; }
+  .cart-total { display: flex; justify-content: space-between; font-size: 18px; font-weight: 700; margin-bottom: 14px; }
+  .checkout-btn {
+    width: 100%; background: #e8a33d; color: #fff; border: none; padding: 14px;
+    border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer;
+  }
+  .checkout-btn:hover { background: #d18b26; }
+  .cart-badge {
+    position: absolute; top: -6px; right: -10px; background: #e74c3c; color: #fff;
+    font-size: 11px; border-radius: 50%; width: 20px; height: 20px;
+    display: flex; align-items: center; justify-content: center; font-weight: 700;
+  }
+  .cart-icon-btn { background: none; border: none; color: #fff; font-size: 24px; cursor: pointer; position: relative; }
+
+  /* CHECKOUT MODAL */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,.6);
+    z-index: 300; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: #fff; border-radius: 16px; padding: 34px; max-width: 460px; width: 100%;
+    max-height: 90vh; overflow-y: auto;
+  }
+  .modal h2 { color: #6b3e1f; margin-bottom: 18px; text-align: center; }
+  .modal label { display: block; font-size: 14px; margin: 12px 0 5px; color: #555; }
+  .modal input, .modal textarea, .modal select {
+    width: 100%; padding: 11px; border: 1px solid #ccc; border-radius: 8px; font-size: 14px;
+  }
+  .modal input:focus, .modal textarea:focus, .modal select:focus { outline: 2px solid #e8a33d; border-color: transparent; }
+  .modal .btn { width: 100%; margin-top: 20px; }
+  .close-modal { float: right; font-size: 24px; cursor: pointer; color: #999; background: none; border: none; }
+
+  /* FOOTER */
+  footer { background: #2c1a0c; color: #cfc0b0; text-align: center; padding: 36px 20px; font-size: 14px; }
+  footer a { color: #ffd27f; text-decoration: none; }
+
+  @media (max-width: 600px) {
+    header { padding: 14px 16px; flex-wrap: wrap; }
+    nav a { margin-left: 12px; font-size: 13px; }
+    .hero-content h2 { font-size: 28px; }
+    section { padding: 40px 16px; }
+    #cart-panel { width: 100%; right: -100%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <h1>🐔 Херсонские <span>Куры</span></h1>
+  <nav>
+    <a href="#about">О породе</a>
+    <a href="#catalog">Каталог</a>
+    <a href="#contact">Контакты</a>
+    <button class="cart-icon-btn" onclick="toggleCart()">
+      🛒 <span class="cart-badge" id="cart-badge">0</span>
+    </button>
+  </nav>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-content">
+    <h2>Разведение херсонских кур</h2>
+    <p>Здоровые цыплята, молодняк и взрослые куры. Доставка по всей России. Гарантия выживаемости 98%.</p>
+    <a href="#catalog" class="btn">Смотреть каталог</a>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <h2 class="title">Почему выбирают нас</h2>
+  <div class="about-grid">
+    <div class="about-card">
+      <div class="icon">🥚</div>
+      <h3>Высокая яйценоскость</h3>
+      <p>До 280 яиц в год. Крупные яйца, отличные вкусовые качества.</p>
+    </div>
+    <div class="about-card">
+      <div class="icon">🌿</div>
+      <h3>Неприхотливость</h3>
+      <p>Отлично адаптируются к разным климатическим условиям.</p>
+    </div>
+    <div class="about-card">
+      <div class="icon">🛡️</div>
+      <h3>Крепкий иммунитет</h3>
+      <p>Высокая выживаемость и устойчивость к заболеваниям.</p>
+    </div>
+    <div class="about-card">
+      <div class="icon">🚚</div>
+      <h3>Доставка</h3>
+      <p>Отправляем по России в специальных контейнерах с гарантией.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CATALOG -->
+<section id="catalog">
+  <h2 class="title">Каталог товаров</h2>
+  <div class="catalog" id="catalog-list"></div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" style="text-align:center;">
+  <h2 class="title">Связаться с нами</h2>
+  <p>📞 +7 (999) 123-45-67</p>
+  <p>✉️ info@herson-chicken.ru</p>
+  <p>📍 Херсонская обл., с. Зелёное, ул. Птицеводов, 1</p>
+</section>
+
+<!-- CART PANEL -->
+<div id="cart-panel">
+  <div class="cart-head">
+    <h3>🛒 Корзина</h3>
+    <button class="close-cart" onclick="toggleCart()">×</button>
+  </div>
+  <div class="cart-items" id="cart-items"></div>
+  <div class="cart-footer">
+    <div class="cart-total">Итого: <span id="cart-total">0 ₽</span></div>
+    <button class="checkout-btn" onclick="openCheckout()">Оформить заказ</button>
+  </div>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal-overlay" id="checkout-modal">
+  <div class="modal">
+    <button class="close-modal" onclick="closeCheckout()">×</button>
+    <h2>Оформление заказа</h2>
+    <form onsubmit="submitOrder(event)">
+      <label>Ваше имя *</label>
+      <input type="text" required placeholder="Иван Иванов">
+      <label>Телефон *</label>
+      <input type="tel" required placeholder="+7 (___) ___-__-__">
+      <label>Email</label>
+      <input type="email" placeholder="you@example.com">
+      <label>Адрес доставки *</label>
+      <textarea required rows="2" placeholder="Город, улица, дом, индекс"></textarea>
+      <label>Способ доставки</label>
+      <select>
+        <option>Почта России</option>
+        <option>СДЭК</option>
+        <option>Транспортная компания</option>
+        <option>Самовывоз</option>
+      </select>
+      <label>Комментарий</label>
+      <textarea rows="2" placeholder="Дополнительные пожелания"></textarea>
+      <button type="submit" class="btn">Подтвердить заказ</button>
+    </form>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  © 2025 Херсонские Куры — разведение, продажа, доставка.
+  <br><a href="#contact">Связаться с нами</a>
+</footer>
+
+<script>
+/* ===== КАТАЛОГ ===== */
+const products = [
+  { id: 1, name: "Цыплята суточные", desc: "Только что вылупившиеся цыплята. Здоровые, активные.", price: 150, unit: "шт", img: "https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?w=600" },
+  { id: 2, name: "Молодняк 1 месяц", desc: "Подрощенные цыплята, окрепшие и готовые к переезду.", price: 450, unit: "шт", img: "https://images.unsplash.com/photo-1518492104633-130d0cc84637?w=600" },
+  { id: 3, name: "Молодняк 3 месяца", desc: "Почти взрослые куры, начинают нестись.", price: 900, unit: "шт", img: "https://images.unsplash.com/photo-1569587112025-0d4609de9b90?w=600" },
+  { id: 4, name: "Взрослая кура", desc: "Несушка 1 года. Проверена, здорова, несётся.", price: 1200, unit: "шт", img: "https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=600" },
+  { id: 5, name: "Петух херсонский", desc: "Племенной петух. Сильный, красивый окрас.", price: 1500, unit: "шт", img: "https://images.unsplash.com/photo-1553688738-a278b9f063e0?w=600" },
+  { id: 6, name: "Инкубационное яйцо", desc: "Яйцо для инкубации. Оплодотворённость 95%.", price: 60, unit: "шт", img: "https://images.unsplash.com/photo-1518569656558-1f25e69d93d7?w=600" },
+  { id: 7, name: "Комплект 10 цыплят", desc: "Выгодный набор для старта. 10 суточных цыплят.", price: 1300, unit: "набор", img: "https://images.unsplash.com/photo-1612170153139-6f881ff067e0?w=600" },
+  { id: 8, name: "Семейство: 1 петух + 5 кур", desc: "Готовая мини-ферма для разведения.", price: 7000, unit: "набор", img: "https://images.unsplash.com/photo-1549472969-9c6e5b7d80a3?w=600" },
+];
+
+const catalogEl = document.getElementById('catalog-list');
+products.forEach(p => {
+  catalogEl.innerHTML += `
+    <div class="product">
+      <img src="${p.img}" alt="${p.name}" onerror="this.src='https://via.placeholder.com/400x200?text=Курица'">
+      <div class="product-body">
+        <h3>${p.name}</h3>
+        <p>${p.desc}</p>
+        <div class="price">${p.price} ₽ <small>/ ${p.unit}</small></div>
+        <button class="add-btn" onclick="addToCart(${p.id})">Добавить в корзину</button>
+      </div>
+    </div>`;
+});
+
+/* ===== КОРЗИНА ===== */
+let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+
+function saveCart() { localStorage.setItem('cart', JSON.stringify(cart)); }
+
+function addToCart(id) {
+  const item = cart.find(i => i.id === id);
+  if (item) item.qty++;
+  else {
+    const prod = products.find(p => p.id === id);
+    cart.push({ id, qty: 1 });
+  }
+  saveCart(); renderCart();
+  toggleCart(true);
+}
+
+function changeQty(id, delta) {
+  const item = cart.find(i => i.id === id);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
+  saveCart(); renderCart();
+}
+
+function removeItem(id) {
+  cart = cart.filter(i => i.id !== id);
+  saveCart(); renderCart();
+}
+
+function renderCart() {
+  const box = document.getElementById('cart-items');
+  const totalEl = document.getElementById('cart-total');
+  const badge = document.getElementById('cart-badge');
+  box.innerHTML = '';
+  let total = 0, count = 0;
+
+  if (cart.length === 0) {
+    box.innerHTML = '<p style="text-align:center;color:#999;margin-top:40px;">Корзина пуста 🐣</p>';
+  }
+
+  cart.forEach(item => {
+    const p = products.find(x => x.id === item.id);
+    const sum = p.price * item.qty;
+    total += sum; count += item.qty;
+    box.innerHTML += `
+      <div class="cart-item">
+        <img src="${p.img}" onerror="this.src='https://via.placeholder.com/60?text=🐔'">
+        <div class="cart-item-info">
+          <h4>${p.name}</h4>
+          <div class="item-price">${p.price} ₽ × ${item.qty} = ${sum} ₽</div>
+          <div class="qty-controls">
+            <button onclick="changeQty(${p.id}, -1)">−</button>
+            <span>${item.qty}</span>
+            <button onclick="changeQty(${p.id}, 1)">+</button>
+            <button class="remove-item" onclick="removeItem(${p.id})">удалить</button>
+          </div>
+        </div>
+      </div>`;
+  });
+
+  totalEl.textContent = total.toLocaleString('ru-RU') + ' ₽';
+  badge.textContent = count;
+  badge.style.display = count ? 'flex' : 'none';
+}
+
+function toggleCart(force) {
+  const panel = document.getElementById('cart-panel');
+  if (force === true) panel.classList.add('open');
+  else panel.classList.toggle('open');
+}
+
+/* ===== ОФОРМЛЕНИЕ ===== */
+function openCheckout() {
+  if (cart.length === 0) { alert('Корзина пуста! 🐣'); return; }
+  document.getElementById('checkout-modal').classList.add('show');
+}
+function closeCheckout() {
+  document.getElementById('checkout-modal').classList.remove('show');
+}
+function submitOrder(e) {
+  e.preventDefault();
+  const total = document.getElementById('cart-total').textContent;
+  alert(`✅ Заказ оформлен на сумму ${total}!\n\nМы свяжемся с вами в течение 15 минут для подтверждения.`);
+  cart = [];
+  saveCart(); renderCart();
+  closeCheckout();
+  toggleCart(false);
+}
+
+renderCart();
+</script>
+</body>
+</html>
